@@ -32,7 +32,7 @@ jobs:
       - name: Copy the game into the app (offline copy)
         run: |
           mkdir -p android/app/src/main/assets/game
-          cp index.html three.min.js manifest.webmanifest android/app/src/main/assets/game/
+          cp index.html three.min.js peerjs.min.js manifest.webmanifest android/app/src/main/assets/game/
           cp -r icons js video voices android/app/src/main/assets/game/
 
       - name: Build APK
