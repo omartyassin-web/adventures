@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#3faa4a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="مغامرات الأبطال">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<title>مغامرات آدم وأسينات وتيم</title>
+<meta name="claude:search" content="لعبة مغامرات ثلاثية الأبعاد بأسلوب المكعبات تعمل في المتصفح، فيها أربعة عوالم: جزيرة وصحراء وجبال ثلج وعالم بناء حرّ يبني فيه اللاعب البيوت ويهدمها ويعدّلها. يختار اللاعب أحد ثلاثة أطفال لكل منهم قدرة، ويحل المهام ويجمع العملات والنجوم، مع حوارات عربية وسينما للفيلم وتحكم باللمس ولوحة المفاتيح. تشبه ألعاب المكعبات والمغامرات للأطفال.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;800&family=Cairo:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--grass:#3faa4a;--gold:#ffc93c;--coral:#ff6b4a;--ink:#1f2a33;--panel:rgba(255,255,255,.92);--deep:#123b4a}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#87c8e8;font:16px/1.5 Cairo,system-ui,sans-serif;color:var(--ink);touch-action:none;user-select:none;-webkit-user-select:none}
+h1,h2,h3,.bb{font-family:"Baloo Bhaijaan 2",Cairo,sans-serif;line-height:1.05;margin:0}
+button{font:700 17px Cairo,sans-serif;cursor:pointer;border:0;border-radius:14px;min-height:46px;padding:8px 18px;color:#fff;background:var(--grass);box-shadow:0 5px 0 #237a31;transition:transform .08s}
+button:active{transform:translateY(3px);box-shadow:0 2px 0 #237a31}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button.gold{background:var(--gold);color:#4a3000;box-shadow:0 5px 0 #c8901a}
+button.coral{background:var(--coral);box-shadow:0 5px 0 #c4442a}
+button.ghost{background:#ffffff;color:var(--ink);box-shadow:0 5px 0 #b9c6cf}
+.hide{display:none!important}
+/* safe areas (iPad / iPhone home-screen app, Android cut-outs) */
+:root{--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="cv" style="position:fixed;inset:0;width:100%;height:100%;display:block"></canvas>
+
+<!-- ================= HUD ================= -->
+<style>
+#hud{position:fixed;inset:0;pointer-events:none}
+#stats{position:absolute;top:10px;right:10px;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+.chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:64vw}
+.chip{background:var(--panel);border-radius:12px;padding:3px 10px;font:800 16px Cairo;display:flex;align-items:center;gap:6px;box-shadow:0 3px 0 rgba(0,0,0,.15)}
+.ico{width:18px;height:18px;display:inline-block;flex:none}
+.coin{border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff3b0,#ffc93c 45%,#d99a14);box-shadow:inset 0 0 0 2px #b97f0e}
+.star{background:#ffd23f;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+.crys{background:linear-gradient(135deg,#b9f3ff,#3fc4e8 50%,#1f7fb8);clip-path:polygon(50% 0,90% 35%,50% 100%,10% 35%)}
+.keyi{background:linear-gradient(#ffe27a,#e0a713);clip-path:polygon(0 30%,45% 30%,45% 0,100% 0,100% 100%,45% 100%,45% 70%,30% 70%,30% 85%,15% 85%,15% 70%,0 70%)}
+.plank{background:linear-gradient(#c98b4f,#8a5a2b);clip-path:polygon(0 30%,100% 20%,100% 70%,0 80%)}
+#energy{width:170px;height:16px;background:var(--panel);border-radius:10px;padding:3px;box-shadow:0 3px 0 rgba(0,0,0,.15)}
+#energy i{display:block;height:100%;width:100%;border-radius:7px;background:linear-gradient(90deg,#ffb347,#7ed957);transition:width .2s}
+#mission{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:var(--panel);border-radius:16px;padding:6px 14px 8px;max-width:min(440px,46vw);box-shadow:0 4px 0 rgba(0,0,0,.18);text-align:center}
+#mission .t{font:800 15px "Baloo Bhaijaan 2",Cairo;color:#2b7a34}
+#mission .d{font:600 13px/1.35 Cairo;color:#33424d}
+#mission .row{display:flex;align-items:center;justify-content:center;gap:8px;font:700 13px Cairo;color:#6a4b00}
+#arrow{width:22px;height:22px;background:var(--coral);clip-path:polygon(50% 0,100% 70%,62% 60%,62% 100%,38% 100%,38% 60%,0 70%)}
+#mapwrap{position:absolute;top:10px;left:10px;display:flex;flex-direction:column;gap:6px;align-items:flex-start;pointer-events:auto}
+#mini{width:132px;height:132px;border-radius:16px;border:4px solid #fff;box-shadow:0 4px 0 rgba(0,0,0,.2);background:#2d7fa6;image-rendering:pixelated}
+.tbtns{display:flex;gap:6px}
+.tbtns button{min-height:44px;width:44px;padding:0;font-size:20px;border-radius:12px}
+#prompt{position:absolute;bottom:26%;left:50%;transform:translateX(-50%);background:rgba(18,59,74,.88);color:#fff;border-radius:14px;padding:6px 16px;font:700 16px Cairo;white-space:nowrap}
+#prompt b{background:var(--gold);color:#4a3000;border-radius:8px;padding:0 8px;margin-inline-start:6px}
+#toast{position:absolute;top:30%;left:50%;transform:translateX(-50%);background:rgba(255,255,255,.96);border-radius:16px;padding:10px 18px;font:700 17px Cairo;box-shadow:0 5px 0 rgba(0,0,0,.18);max-width:86vw;text-align:center;transition:opacity .3s}
+#party{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:8px;pointer-events:auto}
+.pc{width:62px;height:72px;border-radius:14px;background:var(--panel);border:3px solid transparent;padding:0;min-height:0;box-shadow:0 4px 0 rgba(0,0,0,.2);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;overflow:hidden;color:var(--ink);font:800 12px Cairo}
+.pc img{width:56px;height:52px;object-fit:cover}
+.pc.on{border-color:var(--gold);background:#fff8dc}
+@media(max-width:700px){
+  #mini{width:84px;height:84px;border-width:3px;border-radius:12px}
+  #mapwrap{flex-direction:row}
+  .tbtns{flex-direction:column;gap:4px}.tbtns button{width:40px;min-height:40px;height:40px}
+  #bSnd{display:none}
+  #mission{top:102px;left:8px;right:8px;transform:none;max-width:none;padding:4px 10px 6px}
+  #mission .d{font-size:12px}
+  .chip{font-size:13px;padding:2px 8px}.chips{max-width:calc(100vw - 150px)}
+  #energy{width:120px;height:13px}
+}
+@media(max-width:700px) and (pointer:coarse){
+  #party{left:auto;right:10px;bottom:190px;transform:none;flex-direction:column}
+  .pc{width:54px;height:62px}.pc img{width:48px;height:44px}
+}
+</style>
+<div id="hud" class="hide">
+  <div id="stats">
+    <div class="chips">
+      <span class="chip"><i class="ico coin"></i><span id="sCoins">0</span></span>
+      <span class="chip"><i class="ico star"></i><span id="sStars">0</span></span>
+      <span class="chip" id="sExtra"></span>
+      <span class="chip">النقاط <span id="sScore">0</span></span>
+    </div>
+    <div id="energy" title="الطاقة"><i id="eBar"></i></div>
+  </div>
+  <div id="mission"><div class="t" id="mT"></div><div class="d" id="mD"></div><div class="row"><i id="arrow"></i><span id="mDist"></span></div></div>
+  <div id="mapwrap">
+    <canvas id="mini" width="112" height="112"></canvas>
+    <div class="tbtns">
+      <button class="ghost" id="bPause" aria-label="إيقاف مؤقت">II</button>
+      <button class="ghost" id="bInv" aria-label="الحقيبة">&#9638;</button>
+      <button class="ghost" id="bSnd" aria-label="الصوت">&#9835;</button>
+    </div>
+  </div>
+  <div id="prompt" class="hide"></div>
+  <div id="toast" class="hide"></div>
+  <div id="party"></div>
+</div>
+
+<!-- ================= Mobile controls ================= -->
+<style>
+#touch{position:fixed;inset:0;pointer-events:none}
+#joy{position:absolute;left:22px;bottom:22px;width:140px;height:140px;border-radius:50%;background:rgba(255,255,255,.25);border:3px solid rgba(255,255,255,.6);pointer-events:auto;touch-action:none}
+#knob{position:absolute;left:45px;top:45px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:0 3px 0 rgba(0,0,0,.2)}
+#tbtn{position:absolute;right:18px;bottom:18px;display:grid;grid-template-columns:auto auto;gap:10px;pointer-events:auto}
+#tbtn button{width:66px;height:66px;border-radius:50%;padding:0;font-size:15px}
+#tJump{grid-column:1;grid-row:2;width:80px!important;height:80px!important}
+@media (pointer:fine){#touch{display:none}}
+</style>
+<div id="touch" class="hide">
+  <div id="joy"><div id="knob"></div></div>
+  <div id="tbtn">
+    <button class="gold" id="tAct">تفاعل</button>
+    <button class="coral" id="tRun">جري</button>
+    <button id="tJump">قفز</button>
+    <button class="ghost" id="tSw">تبديل</button>
+    <button class="ghost hide" id="tDown">نزول</button>
+  </div>
+</div>
+
+<!-- ================= Screens ================= -->
+<style>
+.scr{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;z-index:5}
+.card{background:#fff;border-radius:24px;padding:22px;box-shadow:0 10px 0 rgba(0,0,0,.18);max-width:760px;width:100%;max-height:92vh;overflow:auto}
+#title{background:linear-gradient(180deg,rgba(10,40,60,.1),rgba(10,40,60,.6));flex-direction:column;text-align:center;color:#fff;overflow:auto;justify-content:flex-start;padding-top:calc(18px + var(--st))}
+#title h1{font-size:clamp(30px,6vw,64px);text-shadow:0 5px 0 #1a5a2a,0 10px 24px rgba(0,0,0,.35);color:#fff}
+#title .en{font:800 clamp(13px,2.2vw,20px) "Baloo Bhaijaan 2";color:var(--gold);text-shadow:0 3px 0 #6a4b00;margin:8px 0 14px;direction:ltr}
+#worlds{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:12px;width:min(1040px,100%)}
+.wc{position:relative;border-radius:20px;padding:12px 14px 14px;color:var(--ink);text-align:start;background:#fff;box-shadow:0 6px 0 rgba(0,0,0,.2);display:flex;flex-direction:column;gap:6px;min-height:150px}
+.wc h3{font-size:24px}.wc p{margin:0;font:600 13.5px/1.45 Cairo;color:#46545e;flex:1}
+.wc .pr{font:800 13px Cairo;color:#2b7a34}
+.wc .band{height:8px;border-radius:6px;margin:-2px 0 2px}
+.wc button{min-height:42px;font-size:16px}
+.wc.lock{filter:grayscale(.6);opacity:.85}.wc.lock button{background:#9aa6ad;box-shadow:0 5px 0 #6f7a80}
+.wc .slots{display:flex;gap:6px;flex-wrap:wrap}.wc .slots button{flex:1;min-width:0;padding:6px 8px;font-size:14px}
+#hubBtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:14px 0 6px}
+#hubBtns button{font-size:16px}
+#load{margin-top:18px;font:700 16px Cairo}
+#sel h2,#help h2,#pause h2,#inv h2,#cine h2,#palette h2{font-size:30px;color:#2b7a34;margin-bottom:12px;text-align:center}
+.kids{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:620px){.kids{grid-template-columns:1fr}}
+.kid{border:4px solid #e4ecef;border-radius:20px;padding:10px;text-align:center;cursor:pointer;background:#f7fbfc}
+.kid.on{border-color:var(--gold);background:#fff8dc}
+.kid img{width:100%;max-width:170px;aspect-ratio:1;object-fit:cover;border-radius:14px}
+.kid h3{font-size:26px;margin-top:6px}.kid p{margin:4px 0 0;font:600 14px/1.45 Cairo;color:#46545e}
+.kid .ab{display:inline-block;margin-top:6px;background:#e8f6ea;color:#246b2d;border-radius:10px;padding:2px 10px;font:700 13px Cairo}
+.row2{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.help li{margin:4px 0}.help kbd{background:#eef3f6;border-radius:6px;padding:0 7px;font:700 14px Cairo;border-bottom:2px solid #c8d4db}
+#dialog{position:fixed;left:50%;bottom:calc(16px + var(--sb));transform:translateX(-50%);width:min(720px,94vw);background:#fff;border-radius:20px;padding:14px 18px 12px;box-shadow:0 8px 0 rgba(0,0,0,.2);z-index:6;border:4px solid var(--gold)}
+#dialog .n{font:800 20px "Baloo Bhaijaan 2",Cairo}#dialog .tx{font:600 18px/1.6 Cairo;margin:4px 0 8px}#dialog .nx{display:flex;justify-content:flex-start}
+#done{background:rgba(10,40,60,.45)}#done .card{text-align:center;max-width:460px}#done h2{font-size:44px;color:#e08a00}
+#done .rw{display:flex;gap:10px;justify-content:center;margin:10px 0;font:800 18px Cairo}
+.invg{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+.it{background:#f3f8fa;border-radius:14px;padding:10px;text-align:center;font:700 15px Cairo}.it .ico{width:34px;height:34px;margin:0 auto 4px;display:block}.it b{display:block;font-size:22px}
+.ml li{margin:3px 0;font:600 15px Cairo}.ml .ok{color:#2b7a34}.ml .cur{color:#c4442a;font-weight:800}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:9;overflow:hidden}
+#confetti i{position:absolute;top:-20px;width:12px;height:12px;animation:fall 2.4s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+#vid{background:#000;z-index:8;flex-direction:column;padding:0}
+#vid video{width:100%;height:100%;max-height:100vh;object-fit:contain;background:#000}
+#vidBar{position:absolute;top:calc(10px + var(--st));left:calc(10px + var(--sl));right:calc(10px + var(--sr));display:flex;justify-content:space-between;align-items:center;color:#fff;font:800 18px Cairo}
+.films{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:12px}
+.film{border:0;padding:0;background:#f3f8fa;color:var(--ink);box-shadow:0 5px 0 #c9d5dc;border-radius:16px;overflow:hidden;text-align:center;font:800 16px Cairo}
+.film img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}.film span{display:block;padding:8px}
+/* build mode UI */
+#buildUI{position:fixed;inset:0;pointer-events:none}
+#bar{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(92px + var(--sb));display:flex;gap:4px;background:rgba(20,40,50,.55);padding:5px;border-radius:14px;pointer-events:auto;max-width:96vw;overflow-x:auto}
+.slot{position:relative;width:46px;height:46px;min-height:0;padding:3px;border-radius:10px;background:rgba(255,255,255,.2);box-shadow:none;border:3px solid transparent;flex:none}
+.slot img{width:100%;height:100%;image-rendering:pixelated;border-radius:4px;display:block}
+.slot span{position:absolute;top:-2px;right:2px;font:800 11px Cairo;color:#fff;text-shadow:0 1px 2px #000}
+.slot.on{border-color:var(--gold);background:rgba(255,255,255,.45)}
+.slot.more{font-size:24px;color:#fff}
+#btools{position:absolute;top:calc(160px + var(--st));right:calc(10px + var(--sr));display:flex;flex-direction:column;gap:6px;pointer-events:auto}
+#btools button{min-height:42px;padding:6px 12px;font-size:15px}
+#btools button.on{outline:3px solid #fff}
+.palg{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+.pb{background:#f3f8fa;color:var(--ink);box-shadow:0 4px 0 #c9d5dc;padding:6px;border-radius:12px;display:flex;flex-direction:column;align-items:center;gap:3px;font:700 12px Cairo;min-height:0}
+.pb img{width:44px;height:44px;image-rendering:pixelated;border-radius:6px}
+@media(max-width:700px){#btools{top:calc(180px + var(--st));right:auto;left:calc(8px + var(--sl));display:grid;grid-template-columns:auto auto}#btools button{min-height:38px;padding:4px 10px;font-size:13px}#bar{bottom:calc(182px + var(--sb))}.slot{width:40px;height:40px}}
+</style>
+
+<div id="title" class="scr">
+  <h1>مغامرات آدم وأسينات وتيم</h1>
+  <div class="en">THE ADVENTURES OF ADAM, ASINAT &amp; TAIM</div>
+  <div id="load">جاري بناء العالم...</div>
+  <div id="worlds" class="hide"></div>
+  <div id="hubBtns" class="hide">
+    <button class="gold" id="bHero">البطل: <span id="heroName"></span></button>
+    <button class="ghost" id="bCine">سينما الأبطال</button>
+    <button class="ghost" id="bHelp1">طريقة اللعب</button>
+    <button class="ghost" id="bSndH">الصوت</button>
+  </div>
+  <button class="ghost hide" id="bUnlock" style="min-height:32px;font-size:13px;padding:4px 12px;opacity:.85">فتح كل العوالم (للوالدين)</button>
+  <div id="ver" style="font:700 12px Cairo;opacity:.85;margin:8px 0 calc(8px + var(--sb))"></div>
+</div>
+
+<div id="sel" class="scr hide">
+  <div class="card">
+    <h2>اختر بطلك</h2>
+    <div class="kids" id="kids"></div>
+    <p style="text-align:center;font:600 14px Cairo;color:#5a6870;margin:12px 0 0">يمكنك التبديل بين الأبطال في أي وقت أثناء اللعب.</p>
+    <div class="row2"><button class="gold" id="bGo">انطلق!</button><button class="ghost" id="bBack1">رجوع</button></div>
+  </div>
+</div>
+
+<div id="help" class="scr hide">
+  <div class="card help">
+    <h2>طريقة اللعب</h2>
+    <ul>
+      <li><b>الحركة:</b> <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> أو الأسهم، وعلى الهاتف العصا في يسار الشاشة.</li>
+      <li><b>القفز:</b> <kbd>Space</kbd> &nbsp; <b>الجري:</b> <kbd>Shift</kbd> (يستهلك الطاقة) &nbsp; <b>التفاعل:</b> <kbd>E</kbd></li>
+      <li><b>الحقيبة:</b> <kbd>Tab</kbd> &nbsp; <b>تبديل البطل:</b> <kbd>Q</kbd> أو <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> &nbsp; <b>إيقاف:</b> <kbd>P</kbd></li>
+      <li><b>الكاميرا:</b> اسحب على الشاشة، وعجلة الفأرة للتقريب.</li>
+      <li><b>آدم</b> يدفع الصخور ومكعّبات الجليد. <b>أسينات</b> تحل الألغاز. <b>تيم</b> يدخل الممرّات الضيقة ويقفز على منصّات القفز.</li>
+      <li><b>عالم البناء:</b> اختر المكعّب من الشريط، والمس أو انقر المكان. زر «هدم» يزيل المكعّبات، و«طيران» للأماكن العالية، و«تراجع» يلغي آخر خطوة. على الكمبيوتر: الزر الأيمن يبني، <kbd>B</kbd> بناء/هدم، <kbd>F</kbd> طيران، <kbd>Z</kbd> تراجع.</li>
+      <li>العوالم تُفتح بالترتيب: الجزيرة، ثم الصحراء، ثم الثلج. عالم البناء مفتوح دائماً. كل شيء يُحفظ تلقائياً.</li>
+    </ul>
+    <div class="row2"><button class="gold" id="bHelpOk">فهمت!</button></div>
+  </div>
+</div>
+
+<div id="pause" class="scr hide" style="background:rgba(10,40,60,.45)">
+  <div class="card">
+    <h2 id="pT">استراحة</h2>
+    <ul class="ml" id="mList"></ul>
+    <div class="row2">
+      <button class="gold" id="bResume">متابعة اللعب</button>
+      <button id="bMap">خريطة العوالم</button>
+      <button class="ghost" id="bHelp2">طريقة اللعب</button>
+      <button class="ghost" id="bSnd2">الصوت</button>
+      <button class="coral" id="bRestart">البدء من جديد</button>
+    </div>
+    <div class="row2 hide" id="rConfirm"><span style="font:700 15px Cairo;align-self:center" id="rText">هل تريد حذف تقدّم هذا العالم والبدء من جديد؟</span><button class="coral" id="bYes">نعم</button><button class="ghost" id="bNo">لا</button></div>
+  </div>
+</div>
+
+<div id="inv" class="scr hide" style="background:rgba(10,40,60,.45)">
+  <div class="card"><h2>الحقيبة</h2><div class="invg" id="invG"></div><div class="row2"><button class="gold" id="bInvClose">إغلاق</button></div></div>
+</div>
+
+<div id="cine" class="scr hide" style="background:rgba(10,40,60,.55)">
+  <div class="card">
+    <h2>سينما الأبطال</h2>
+    <p style="text-align:center;font:600 15px Cairo;margin:0 0 12px">فيلم «تيم والفراشة الذهبية» بطولة آدم وأسينات وتيم، في ثلاثة أجزاء.</p>
+    <div class="films">
+      <button class="film" data-v="video/film1.mp4"><img alt="" src="video/poster1.jpg"><span>الجزء الأول: الفراشة الذهبية</span></button>
+      <button class="film" data-v="video/film2.mp4"><img alt="" src="video/poster2.jpg"><span>الجزء الثاني: البحث عن تيم</span></button>
+      <button class="film" data-v="video/film3.mp4"><img alt="" src="video/poster3.jpg"><span>الجزء الثالث: اللقاء</span></button>
+    </div>
+    <div class="row2"><button class="gold" id="bCineClose">إغلاق</button></div>
+  </div>
+</div>
+
+<div id="palette" class="scr hide" style="background:rgba(10,40,60,.45)">
+  <div class="card"><h2>كل المكعّبات</h2><p style="text-align:center;font:600 14px Cairo;margin:0 0 10px">اختر مكعّباً ليوضع في الخانة المحدّدة من الشريط.</p><div class="palg" id="palG"></div><div class="row2"><button class="gold" id="bPalClose">إغلاق</button></div></div>
+</div>
+
+<div id="done" class="scr hide">
+  <div class="card">
+    <h2 id="dT">أحسنتم!</h2>
+    <p id="dM" style="font:600 17px/1.6 Cairo"></p>
+    <div class="rw" id="dR"></div>
+    <p id="dN" style="font:700 15px Cairo;color:#2b7a34"></p>
+    <button class="gold" id="bDone">تابع المغامرة</button>
+  </div>
+</div>
+
+<div id="buildUI" class="hide">
+  <div id="bar"></div>
+  <div id="btools">
+    <button class="gold" id="btMode">بناء</button>
+    <button class="ghost" id="btFly">طيران</button>
+    <button class="ghost" id="btUndo">تراجع</button>
+    <button class="ghost" id="btHouse">بيت جاهز</button>
+    <button class="ghost" id="btTower">برج</button>
+    <button class="ghost" id="btTree">شجرة</button>
+  </div>
+</div>
+
+<div id="vid" class="scr hide">
+  <video id="vidEl" playsinline webkit-playsinline preload="auto"></video>
+  <div id="vidBar"><span id="vidT"></span><button class="gold" id="vidSkip">تخطّي</button></div>
+</div>
+
+<div id="dialog" class="hide"><div class="n" id="dgN"></div><div class="tx" id="dgT"></div><div class="nx"><button class="gold" id="dgB">التالي</button></div></div>
+<div id="confetti"></div>
+
+<style>
+#stats{top:calc(10px + var(--st));right:calc(10px + var(--sr))}
+#mapwrap{top:calc(10px + var(--st));left:calc(10px + var(--sl))}
+#mission{top:calc(10px + var(--st))}
+#party{bottom:calc(12px + var(--sb))}
+#joy{left:calc(22px + var(--sl));bottom:calc(22px + var(--sb))}
+#tbtn{right:calc(18px + var(--sr));bottom:calc(18px + var(--sb))}
+#tDown{grid-column:2;grid-row:3}
+@media(max-width:700px){#mission{top:calc(102px + var(--st))}}
+@media(max-width:700px) and (pointer:coarse){#party{bottom:calc(190px + var(--sb))}}
+body.building #party{display:none}
+</style>
+<script src="three.min.js"></script>
+<script>if(!window.THREE)document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>')</script>
+<script src="js/dialogs.js"></script>
+<script src="js/core.js"></script>
+<script src="js/w_island.js"></script>
+<script src="js/w_desert.js"></script>
+<script src="js/w_snow.js"></script>
+<script src="js/w_build.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
