@@ -1,0 +1,59 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Accept Android licenses
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Copy the game into the app (offline copy)
+        run: |
+          mkdir -p android/app/src/main/assets/game
+          cp index.html three.min.js manifest.webmanifest android/app/src/main/assets/game/
+          cp -r icons js video voices android/app/src/main/assets/game/
+
+      - name: Build APK
+        run: |
+          OWNER=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
+          GAME_URL="https://${OWNER}.github.io/${{ github.event.repository.name }}/"
+          echo "Game URL: $GAME_URL"
+          gradle -p android assembleDebug -PgameUrl="$GAME_URL" -PversionCode=${{ github.run_number }}
+          cp android/app/build/outputs/apk/debug/app-debug.apk Adventures.apk
+
+      - name: Upload APK (Actions artifact)
+        uses: actions/upload-artifact@v4
+        with:
+          name: Adventures-apk
+          path: Adventures.apk
+
+      - name: Publish APK to the "latest" release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: آخر نسخة من التطبيق
+          body: نزّل الملف Adventures.apk على جهاز الأندرويد وثبّته.
+          files: Adventures.apk
+          make_latest: true
