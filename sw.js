@@ -1,7 +1,7 @@
 // Service worker: يجعل اللعبة تعمل بدون إنترنت، ويجلب أحدث نسخة عند توفر الإنترنت.
-const CACHE = 'adventures-cache-v2';
+const CACHE = 'adventures-cache-v4';
 const CORE = ['./', './index.html', './three.min.js', './manifest.webmanifest',
-  './js/dialogs.js', './js/core.js', './js/w_island.js', './js/w_desert.js', './js/w_snow.js', './js/w_build.js', './js/main.js',
+  './js/dialogs.js', './js/core.js', './js/w_island.js', './js/w_desert.js', './js/w_snow.js', './js/w_build.js', './js/templates.js', './js/extras.js', './js/mp.js', './peerjs.min.js', './js/main.js',
   './voices/index.json', './video/poster1.jpg', './video/poster2.jpg', './video/poster3.jpg',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 

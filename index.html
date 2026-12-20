@@ -278,9 +278,9 @@ button.ghost{background:#ffffff;color:var(--ink);box-shadow:0 5px 0 #b9c6cf}
     <button class="gold" id="btMode">بناء</button>
     <button class="ghost" id="btFly">طيران</button>
     <button class="ghost" id="btUndo">تراجع</button>
-    <button class="ghost" id="btHouse">بيت جاهز</button>
-    <button class="ghost" id="btTower">برج</button>
-    <button class="ghost" id="btTree">شجرة</button>
+    <button class="ghost" id="btTpl">قوالب</button>
+    <button class="ghost" id="btSel">حفظ قالب</button>
+    <button class="coral" id="btMp">لعب جماعي</button>
   </div>
 </div>
 
@@ -304,6 +304,7 @@ button.ghost{background:#ffffff;color:var(--ink);box-shadow:0 5px 0 #b9c6cf}
 @media(max-width:700px) and (pointer:coarse){#party{bottom:calc(190px + var(--sb))}}
 body.building #party{display:none}
 </style>
+<script>window.onerror=function(m,src,l){var e=document.getElementById('load');if(e&&!e.classList.contains('hide'))e.textContent='خطأ: '+m+' ('+String(src||'').split('/').pop()+':'+l+') — أرسل صورة هذه الشاشة';};</script>
 <script src="three.min.js"></script>
 <script>if(!window.THREE)document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>')</script>
 <script src="js/dialogs.js"></script>
@@ -312,6 +313,10 @@ body.building #party{display:none}
 <script src="js/w_desert.js"></script>
 <script src="js/w_snow.js"></script>
 <script src="js/w_build.js"></script>
+<script src="js/templates.js"></script>
+<script src="js/extras.js"></script>
+<script src="peerjs.min.js"></script>
+<script src="js/mp.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

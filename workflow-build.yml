@@ -32,7 +32,7 @@ jobs:
       - name: Copy the game into the app (offline copy)
         run: |
           mkdir -p android/app/src/main/assets/game
-          cp index.html three.min.js manifest.webmanifest android/app/src/main/assets/game/
+          cp index.html three.min.js peerjs.min.js manifest.webmanifest android/app/src/main/assets/game/
           cp -r icons js video voices android/app/src/main/assets/game/
 
       - name: Build APK
@@ -40,7 +40,11 @@ jobs:
           OWNER=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
           GAME_URL="https://${OWNER}.github.io/${{ github.event.repository.name }}/"
           echo "Game URL: $GAME_URL"
-          gradle -p android assembleDebug -PgameUrl="$GAME_URL" -PversionCode=${{ github.run_number }}
+          for i in 1 2 3; do
+            gradle -p android assembleDebug -PgameUrl="$GAME_URL" -PversionCode=${{ github.run_number }} && break
+            if [ $i = 3 ]; then exit 1; fi
+            echo "Retry $i after network error..."; sleep 60
+          done
           cp android/app/build/outputs/apk/debug/app-debug.apk Adventures.apk
 
       - name: Upload APK (Actions artifact)

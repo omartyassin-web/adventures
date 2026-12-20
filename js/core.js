@@ -10,7 +10,8 @@
      js/main.js      خريطة العوالم وتشغيل اللعبة
    ===================================================================== */
 'use strict';
-const GAME_VERSION = '2.0';   // غيّر هذا الرقم عند كل تحديث لتعرف أن النسخة الجديدة وصلت
+function nz(a, b) { return a !== undefined && a !== null ? a : b; }   // بديل ?? للأجهزة القديمة
+const GAME_VERSION = '2.2';   // غيّر هذا الرقم عند كل تحديث لتعرف أن النسخة الجديدة وصلت
 
 /* ---------------------------------------------------------------- utils */
 const $ = id => document.getElementById(id);
@@ -38,15 +39,17 @@ const B = {
   AIR: 0, GRASS: 1, DIRT: 2, STONE: 3, SAND: 4, LOG: 5, LEAF: 6, WATER: 7, PLANK: 8, BRICK: 9, ROOF: 10, GLASS: 11, CAVE: 12, SNOW: 13,
   PATH: 14, TORCH: 15, PAD: 16, VINE: 17, MR: 18, MB: 19, MY: 20, MG: 21, MARBLE: 22, BANNER: 23, DLEAF: 24, WOOL: 25, SSTONE: 26,
   CARVED: 27, CACTUS: 28, ICE: 29, SNOWB: 30, MUD: 31, WRED: 32, WBLUE: 33, WYEL: 34, WGREEN: 35, WPINK: 36, WBLACK: 37, WORANGE: 38,
-  GOLD: 39, LAMP: 40, MPURPLE: 41, MWHITE: 42
+  GOLD: 39, LAMP: 40, MPURPLE: 41, MWHITE: 42,
+  DIAMOND: 43, EMERALD: 44, RAINBOW: 45, MAGIC: 46, OBSID: 47, CANDY: 48
 };
-const BNAME = { 1: 'عشب', 2: 'تراب', 3: 'حجر', 4: 'رمل', 5: 'جذع', 6: 'أوراق', 8: 'خشب', 9: 'طوب', 10: 'قرميد', 11: 'زجاج', 13: 'ثلج', 14: 'ممر', 22: 'رخام', 24: 'أوراق داكنة', 25: 'صوف أبيض', 26: 'حجر رملي', 27: 'حجر منقوش', 28: 'صبّار', 29: 'جليد', 30: 'طوب ثلجي', 31: 'طين', 32: 'أحمر', 33: 'أزرق', 34: 'أصفر', 35: 'أخضر', 36: 'وردي', 37: 'أسود', 38: 'برتقالي', 39: 'ذهب', 40: 'مصباح', 12: 'حجر داكن', 23: 'راية', 7: 'ماء' };
+const BNAME = { 1: 'عشب', 2: 'تراب', 3: 'حجر', 4: 'رمل', 5: 'جذع', 6: 'أوراق', 8: 'خشب', 9: 'طوب', 10: 'قرميد', 11: 'زجاج', 13: 'ثلج', 14: 'ممر', 22: 'رخام', 24: 'أوراق داكنة', 25: 'صوف أبيض', 26: 'حجر رملي', 27: 'حجر منقوش', 28: 'صبّار', 29: 'جليد', 30: 'طوب ثلجي', 31: 'طين', 32: 'أحمر', 33: 'أزرق', 34: 'أصفر', 35: 'أخضر', 36: 'وردي', 37: 'أسود', 38: 'برتقالي', 39: 'ذهب', 40: 'مصباح', 12: 'حجر داكن', 23: 'راية', 7: 'ماء', 43: 'ألماس', 44: 'زمرّد', 45: 'قوس قزح', 46: 'حجر سحري', 47: 'حجر بركاني', 48: 'حلوى' };
 // minimap / fallback colours
 const MM = {
   1: 0x6cc04a, 2: 0x8a6a3e, 3: 0x9aa0a6, 4: 0xead9a0, 5: 0x8a5d33, 6: 0x4fae3f, 7: 0x3d8fd0, 8: 0xc69257, 9: 0xc9c3b6, 10: 0xd9573f, 11: 0xbfe9f7,
   12: 0x5d5a63, 13: 0xf4f8fb, 14: 0xd8c08a, 15: 0xffcf5a, 16: 0x9f7bff, 17: 0x3e9b3a, 18: 0xe5484d, 19: 0x3d7ae0, 20: 0xffd23f, 21: 0x3fbf5a,
   22: 0xf2efe8, 23: 0xc8323c, 24: 0x3c8f34, 25: 0xf4f4f4, 26: 0xe3c98d, 27: 0xd9bd7e, 28: 0x4f9a3a, 29: 0xa9e4f5, 30: 0xeaf4fa, 31: 0xb98454,
-  32: 0xd9353a, 33: 0x3567d6, 34: 0xf6c935, 35: 0x46b04a, 36: 0xf48fb8, 37: 0x2a2a30, 38: 0xf28a2e, 39: 0xffcf3a, 40: 0xffe08a, 41: 0x9a5ae0, 42: 0xffffff
+  32: 0xd9353a, 33: 0x3567d6, 34: 0xf6c935, 35: 0x46b04a, 36: 0xf48fb8, 37: 0x2a2a30, 38: 0xf28a2e, 39: 0xffcf3a, 40: 0xffe08a, 41: 0x9a5ae0, 42: 0xffffff,
+  43: 0x7ff0f0, 44: 0x2fd07a, 45: 0xff7ad0, 46: 0xc77dff, 47: 0x2a1f3a, 48: 0xffb3d9
 };
 
 /* ------------------------------------------------ procedural texture atlas */
@@ -100,6 +103,12 @@ function makeAtlas() {
   tile('mud', (P, r) => { for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const off = (y >> 2) % 2 ? 4 : 0; const m = y % 4 === 3 || (x + off) % 8 === 7; P(x, y, hexRGB(m ? 0x8f6238 : 0xb98454), 0.93 + r() * 0.12); } });
   tile('gold', (P, r) => { for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const e = x < 1 || y < 1 || x > 14 || y > 14; P(x, y, hexRGB(e ? 0xd9a514 : (x + y) % 7 === 0 ? 0xfff3a6 : 0xffcf3a)); } });
   tile('lamp', (P, r) => { for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const e = x < 2 || y < 2 || x > 13 || y > 13; P(x, y, hexRGB(e ? 0x8a5a2b : 0xffe08a), e ? 1 : 0.95 + r() * 0.1); } });
+  const gem = (n, base, hi, dark) => tile(n, (P, r) => { noiseFill(P, r, 0x9aa0a6, 0.08); for (let i = 0; i < 7; i++) { const x = 1 + r() * 12 | 0, y = 1 + r() * 12 | 0; P(x, y, hexRGB(dark)); P(x + 1, y, hexRGB(base)); P(x, y + 1, hexRGB(base)); P(x + 1, y + 1, hexRGB(hi)); } });
+  gem('diamond', 0x7ff0f0, 0xe8ffff, 0x2aa8b8); gem('emerald', 0x2fd07a, 0xb8ffd8, 0x16804a);
+  tile('rainbow', (P, r) => { const C = [0xff4a4a, 0xff9a3a, 0xffe14a, 0x5ad35a, 0x4a9aff, 0x9a5aff]; for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) P(x, y, hexRGB(C[((x + y) / 3 | 0) % 6]), 0.95 + r() * 0.08); });
+  tile('magic', (P, r) => { for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const d = Math.abs(x - 7.5) + Math.abs(y - 7.5); P(x, y, hexRGB(d < 3 ? 0xffffff : d < 6 ? 0xe2b8ff : 0x9a4ae0), 0.9 + r() * 0.15); } });
+  tile('obsid', (P, r) => { noiseFill(P, r, 0x2a1f3a, 0.12); for (let i = 0; i < 6; i++) P(r() * 16 | 0, r() * 16 | 0, hexRGB(0x6a4aa0)); });
+  tile('candy', (P, r) => { for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) P(x, y, hexRGB(((x + y) >> 2) % 2 ? 0xffffff : 0xff6aa8)); });
   tile('torch', (P, r) => noiseFill(P, r, 0xffcf5a, 0.1));
   tile('water', (P, r) => noiseFill(P, r, 0x3d8fd0, 0.05));
 }
@@ -116,11 +125,12 @@ defB(B.MPURPLE, 'mpurple'); defB(B.MWHITE, 'mwhite'); defB(B.MARBLE, 'marble'); 
 defB(B.WRED, 'wred'); defB(B.WBLUE, 'wblue'); defB(B.WYEL, 'wyel'); defB(B.WGREEN, 'wgreen'); defB(B.WPINK, 'wpink'); defB(B.WBLACK, 'wblack'); defB(B.WORANGE, 'worange');
 defB(B.SSTONE, 'sstoneTop', 'sstoneSide', 'sstoneTop'); defB(B.CARVED, 'sstoneTop', 'carved', 'sstoneTop'); defB(B.CACTUS, 'cactusTop', 'cactusSide', 'cactusTop');
 defB(B.ICE, 'ice'); defB(B.SNOWB, 'snowb'); defB(B.MUD, 'mud'); defB(B.GOLD, 'gold'); defB(B.LAMP, 'lamp');
+defB(B.DIAMOND, 'diamond'); defB(B.EMERALD, 'emerald'); defB(B.RAINBOW, 'rainbow'); defB(B.MAGIC, 'magic'); defB(B.OBSID, 'obsid'); defB(B.CANDY, 'candy');
 defB(B.TORCH, 'torch', 'torch', 'torch', { solid: false, opaque: false }); defB(B.VINE, 'leaf', 'leaf', 'leaf', { solid: false, opaque: false });
 defB(B.WATER, 'water', 'water', 'water', { solid: false, opaque: false });
 function tileIcon(id, size = 40) {
   const c = document.createElement('canvas'); c.width = c.height = size; const x = c.getContext('2d'); x.imageSmoothingEnabled = false;
-  const t = BL[id].t[1] ?? BL[id].t[0];
+  const t = nz(BL[id].t[1], BL[id].t[0]);
   x.drawImage(atlasCanvas, (t % AT) * TS, Math.floor(t / AT) * TS, TS, TS, 0, 0, size, size);
   return c.toDataURL();
 }
@@ -157,7 +167,7 @@ function fillColumns(topFn, waterTop) {
   }
 }
 function tree(x, z, opt = {}) {
-  const g = opt.g ?? hm[x + z * W], th = opt.h ?? 4 + Math.floor(rnd() * 2), leaf = opt.leaf ?? (rnd() < 0.4 ? B.DLEAF : B.LEAF);
+  const g = nz(opt.g, hm[x + z * W]), th = nz(opt.h, 4 + Math.floor(rnd() * 2)), leaf = nz(opt.leaf, rnd() < 0.4 ? B.DLEAF : B.LEAF);
   if (opt.pine) {
     for (let y = g; y < g + th + 3; y++) set(x, y, z, B.LOG);
     for (let k = 0; k < 4; k++) { const r = 3 - k * 0.7, y = g + 2 + k * 1.6 | 0; for (let dz = -3; dz <= 3; dz++) for (let dx = -3; dx <= 3; dx++) if (dx * dx + dz * dz <= r * r && get(x + dx, y, z + dz) === B.AIR) { set(x + dx, y, z + dz, leaf); if (opt.snowy && get(x + dx, y + 1, z + dz) === B.AIR && rnd() < 0.6) set(x + dx, y + 1, z + dz, B.SNOW); } }
@@ -300,7 +310,7 @@ function buildTerrain(opt = {}) {
   for (let cz = 0; cz < Math.ceil(D / 16); cz++) for (let cx = 0; cx < Math.ceil(W / 16); cx++) remeshChunk(cx, cz);
   if (opt.sea !== false) {
     const sea = new THREE.Mesh(new THREE.PlaneGeometry(900, 900), new THREE.MeshLambertMaterial({ color: opt.seaColor || 0x3b8fc4 }));
-    sea.rotation.x = -Math.PI / 2; sea.position.set(W / 2, opt.seaY ?? WL - 0.25, D / 2); sea.receiveShadow = true; scene.add(sea);
+    sea.rotation.x = -Math.PI / 2; sea.position.set(W / 2, nz(opt.seaY, WL - 0.25), D / 2); sea.receiveShadow = true; scene.add(sea);
   }
   const vineMat = new THREE.MeshLambertMaterial({ color: 0x3e9b3a, side: THREE.DoubleSide });
   for (let y = 0; y < HG; y++) for (let z = 0; z < D; z++) for (let x = 0; x < W; x++) {
@@ -496,6 +506,11 @@ const saveKey = id => id === 'island' ? 'aat_adventure_v1' : 'aat_w_' + id;
 const GLOBAL_KEY = 'aat_global';
 const GL = Object.assign({ cur: null, unlockAll: false }, store.get(GLOBAL_KEY) || {});
 const saveGlobal = () => store.set(GLOBAL_KEY, GL);
+// قائمة القوى الخارقة (تُعدَّل من js/extras.js)
+const MOD = Object.assign({ energy: false, coins: false, fly: false, ghost: false, allAb: false, speed: 1, jump: 1, size: 'normal', time: 'day' }, store.get('aat_mods') || {});
+const saveMods = () => store.set('aat_mods', MOD);
+const TICKS = [];          // دوال إضافية تُنفَّذ كل إطار
+let RIDE_MUL = 1;          // مضاعف سرعة المركبة
 const fresh = () => ({ v: 1, m: 0, cur: GL.cur || 'adam', coins: 0, score: 0, energy: 100, inv: { key: 0, planks: 0, crystals: 0, stars: 0, apples: 0, dates: 0, flakes: 0 }, taken: {}, f: {}, pos: null, seenIntro: false, sw: [] });
 let S = fresh();
 let started = false, paused = false;
@@ -517,7 +532,7 @@ function addItem(id, type, x, y, z, color) {
   if (type === 'coin') TOTAL_COINS++; if (type === 'star') TOTAL_STARS++;
   return it;
 }
-function addCoins(list, ground) { let i = 0; for (const [x, z, y] of list) { const yy = y ?? (ground ? H(x, z) : topY(x, z)); if (get(x, yy - 1, z) === B.WATER) continue; if (y === undefined && ground && get(x, yy, z) !== B.AIR) continue; addItem('c' + (i++), 'coin', x + 0.5, yy, z + 0.5); } }
+function addCoins(list, ground) { let i = 0; for (const [x, z, y] of list) { const yy = nz(y, ground ? H(x, z) : topY(x, z)); if (get(x, yy - 1, z) === B.WATER) continue; if (y === undefined && ground && get(x, yy, z) !== B.AIR) continue; addItem('c' + (i++), 'coin', x + 0.5, yy, z + 0.5); } }
 function addDyn(name, cells, mesh) { for (const c of cells) dyn.set(I(c[0], c[1], c[2]), name); dynObjs[name] = { mesh, cells }; if (mesh) scene.add(mesh); return dynObjs[name]; }
 function removeDyn(name, keepMesh) { const o = dynObjs[name]; if (!o) return; for (const c of o.cells) dyn.delete(I(c[0], c[1], c[2])); o.cells = []; if (!keepMesh && o.mesh) scene.remove(o.mesh); }
 function rockMesh(col = 0x8d8a85) {
@@ -531,7 +546,7 @@ function iceMesh() {
 }
 const I2 = (p, r, label, active, act) => INTER.push({ p, r, label, active, act });
 const P3 = c => [c[0] + 0.5, c[1], c[2] + 0.5];
-const need = (who, msg) => { if (S.cur === who) return true; toast(msg); sfx('wrong'); return false; };
+const need = (who, msg) => { if (S.cur === who || MOD.allAb) return true; toast(msg); sfx('wrong'); return false; };
 
 // ---- generic mechanics
 function addPushable(o) {   // {name, cells, to, flag, kind, msg, okMsg, onPush}
@@ -600,7 +615,7 @@ function updatePets(dt) {
       if (Math.hypot(pet.p.x - pet.home[0], pet.p.z - pet.home[2]) < 4.2) {
         S.f[pet.flagH] = true; S.f[pet.flagF] = false; sfx('item');
         say(pet.homeLines, () => { S.score += 30; save(); });
-        pet.p.set(pet.home[0] + (pet.homeOffset?.[0] ?? 1.2), pet.home[1], pet.home[2] + (pet.homeOffset?.[1] ?? -0.6)); pet.p.y = topY(pet.p.x, pet.p.z);
+        pet.p.set(pet.home[0] + (pet.homeOffset ? pet.homeOffset[0] : 1.2), pet.home[1], pet.home[2] + (pet.homeOffset ? pet.homeOffset[1] : -0.6)); pet.p.y = topY(pet.p.x, pet.p.z);
         pet.onHome && pet.onHome();
       }
     } else {
@@ -644,7 +659,7 @@ function applyFlags() {
     }
   }
   if (SP.puzzle && S.f[SP.puzzle.flag]) SP.puzzle.switches.forEach((s, k) => dynObjs['sw' + k] && dynObjs['sw' + k].mesh.userData.top.material.emissive.setHex(0x666666));
-  for (const pet of pets) if (S.f[pet.flagH]) { pet.p.set(pet.home[0] + (pet.homeOffset?.[0] ?? 1.2), pet.home[1], pet.home[2] + (pet.homeOffset?.[1] ?? -0.6)); pet.p.y = topY(pet.p.x, pet.p.z); }
+  for (const pet of pets) if (S.f[pet.flagH]) { pet.p.set(pet.home[0] + (pet.homeOffset ? pet.homeOffset[0] : 1.2), pet.home[1], pet.home[2] + (pet.homeOffset ? pet.homeOffset[1] : -0.6)); pet.p.y = topY(pet.p.x, pet.p.z); }
   for (const it of items) it.mesh.visible = !S.taken[it.id] && !it.hidden;
   WORLD.applyFlags && WORLD.applyFlags();
 }
@@ -663,9 +678,10 @@ function touches(b, type) {
 }
 function stepBody(b, mx, mz, jump, dt) {
   b.blocked = false;
+  if (b.ghost) { b.p.x = clamp(b.p.x + mx, 0.5, W - 0.5); b.p.z = clamp(b.p.z + mz, 0.5, D - 0.5); b.p.y = clamp(b.p.y + (b.flyV || 0) * dt, 0.5, HG + 6); b.v.y = 0; b.grounded = false; return; }
   if (b.fly) { b.v.y = b.flyV || 0; b.grounded = false; }
   else {
-    if (jump && b.grounded) { b.v.y = b.jumpV || 8.2; b.grounded = false; b.jumped = true; }
+    if (jump && b.grounded) { b.v.y = (b.jumpV || 8.2) * (b.jm || 1); b.grounded = false; b.jumped = true; }
     if (b.climb) b.v.y = 3.2; else b.v.y -= GRAV * dt;
   }
   if (b.v.y < -30) b.v.y = -30;
@@ -695,7 +711,7 @@ const inWater = b => get(Math.floor(b.p.x), Math.floor(b.p.y + 0.15), Math.floor
 const kids = {};
 function spawnKids(pos, outfit) {
   ORDER.forEach((k, i) => {
-    const m = makeKid(k, outfit); m.root.traverse(o => { if (o.isMesh) o.castShadow = true; }); scene.add(m.root);
+    const m = makeKid(k, outfit); if (window.dressKid) dressKid(m, k, outfit); m.root.traverse(o => { if (o.isMesh) o.castShadow = true; }); scene.add(m.root);
     const p = new THREE.Vector3(pos[0] + (i - 1) * 1.2, pos[1] + 0.5, pos[2]);
     kids[k] = { m, b: { p, v: new THREE.Vector3(), hv: new THREE.Vector3(), hw: k === 'taim' ? 0.26 : 0.3, h: KIDS[k].h, grounded: false, vis: 0, jumpV: 8.2 }, walk: 0, face: Math.PI, safe: p.clone(), stuck: 0 };
   });
@@ -731,6 +747,7 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyQ') switchNext();
   if (WORLD && WORLD.build) { WORLD.onKey && WORLD.onKey(e); }
   else { if (e.code === 'Digit1') switchTo('adam'); if (e.code === 'Digit2') switchTo('asinat'); if (e.code === 'Digit3') switchTo('taim'); }
+  if (window.onExtraKey) onExtraKey(e);
   if (e.code === 'KeyP' || e.code === 'Escape') pause();
 });
 addEventListener('keyup', e => { keys[e.code] = false; if (e.code === 'Space' && started) e.preventDefault(); });
@@ -1065,11 +1082,12 @@ function update(dt, t) {
   const L = Math.hypot(ix, iy); if (L > 1) { ix /= L; iy /= L; }
   let running = (keys.ShiftLeft || keys.ShiftRight || runHeld || touchV.run) && L > 0.2 && S.energy > 1 && !b.fly;
   if (dialogOpen) { ix = iy = 0; inp.jump = false; running = false; }
-  S.energy = clamp(S.energy + (running ? -14 : 9) * dt, 0, 100);
+  S.energy = clamp(S.energy + (running ? -14 : 9) * dt, 0, 100); if (MOD.energy) S.energy = 100;
   $('eBar').style.width = S.energy + '%';
   const fx = -Math.sin(camS.yaw), fz = -Math.cos(camS.yaw), rx = -fz, rz = fx;
   const mvx = fx * iy + rx * ix, mvz = fz * iy + rz * ix, ml = Math.hypot(mvx, mvz);
-  const spd = KIDS[S.cur].speed * (running ? 1.55 : 1) * (b.fly ? 1.4 : 1);
+  const spd = KIDS[S.cur].speed * (running ? 1.55 : 1) * (b.fly ? 1.4 : 1) * MOD.speed * RIDE_MUL;
+  b.jm = MOD.jump; if (MOD.ghost) b.fly = true; b.ghost = MOD.ghost;
   if (ml > 0.05) P.face = Math.atan2(mvx, mvz);
   b.climb = ml > 0.2 && touches(b, B.VINE);
   if (b.fly) b.flyV = ((keys.Space || upHeld) ? 6 : 0) - ((keys.ShiftLeft || keys.ShiftRight || keys.KeyC || downHeld) ? 6 : 0);
@@ -1084,11 +1102,11 @@ function update(dt, t) {
   animKid(S.cur, ml > 0.05 || (onIce && Math.hypot(b.hv.x, b.hv.z) > 0.5), dt, running);
   padCD -= dt;
   if (b.grounded && blockUnder(b) === B.PAD) {
-    if (S.cur === 'taim') { b.v.y = 22.5; b.grounded = false; sfx('boing'); }
+    if (S.cur === 'taim' || MOD.allAb) { b.v.y = 22.5; b.grounded = false; sfx('boing'); }
     else if (padCD <= 0) { padCD = 3; toast('منصّة القفز السحرية تعمل مع تيم فقط!'); }
   }
   tunnelCD -= dt;
-  if (S.cur !== 'taim' && tunnelCD <= 0 && WORLD.tunnels) for (const tn of WORLD.tunnels) if (Math.hypot(b.p.x - tn[0], b.p.z - tn[2]) < 1.8 && Math.abs(b.p.y - tn[1]) < 2) { tunnelCD = 6; toast('الممرّ ضيّق جداً! تيم الصغير يستطيع الدخول.'); }
+  if (S.cur !== 'taim' && !MOD.allAb && tunnelCD <= 0 && WORLD.tunnels) for (const tn of WORLD.tunnels) if (Math.hypot(b.p.x - tn[0], b.p.z - tn[2]) < 1.8 && Math.abs(b.p.y - tn[1]) < 2) { tunnelCD = 6; toast('الممرّ ضيّق جداً! تيم الصغير يستطيع الدخول.'); }
   waterCD -= dt;
   const unsafe = WORLD.unsafe && WORLD.unsafe(b);
   if (!b.fly && (inWater(b) || b.p.y < 1 || unsafe)) {
@@ -1101,6 +1119,7 @@ function update(dt, t) {
   }
   if (!WORLD.build) { let fi = 0; for (const k2 of ORDER) if (k2 !== S.cur) updateFollower(k2, fi++, dt); }
   updatePets(dt);
+  for (const f of TICKS) f(dt, t);
   for (const it of items) {
     if (S.taken[it.id] || !it.mesh.visible) continue;
     const dx = it.p.x - b.p.x, dz = it.p.z - b.p.z, dy = it.base - (b.p.y + b.h * 0.5);
@@ -1109,7 +1128,7 @@ function update(dt, t) {
   let best = null, bd = 1e9;
   for (const it of INTER) {
     if (!it.active()) continue; const p = typeof it.p === 'function' ? it.p() : it.p;
-    const px = p.x ?? p[0], py = p.y ?? p[1], pz = p.z ?? p[2], d = Math.hypot(px - b.p.x, pz - b.p.z);
+    const px = nz(p.x, p[0]), py = nz(p.y, p[1]), pz = nz(p.z, p[2]), d = Math.hypot(px - b.p.x, pz - b.p.z);
     if (d < it.r && Math.abs(py - b.p.y) < 3 && d < bd) { bd = d; best = it; }
   }
   const pr = $('prompt');
