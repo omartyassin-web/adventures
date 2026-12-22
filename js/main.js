@@ -26,7 +26,9 @@ function renderHub() {
     }
     return `<div class="wc ${un ? '' : 'lock'}"><div class="band" style="background:${BAND[id]}"></div><h3>${w.title}</h3><p>${w.desc}</p><div class="pr">${pr}</div>${btn}</div>`;
   }).join('');
-  $('worlds').innerHTML = cards;
+  const village = `<div class="wc"><div class="band" style="background:linear-gradient(90deg,#42c653,#f7bd49,#ab63e8)"></div><h3>قرية الأبطال</h3><p>عالم مغامرات ثلاثي الأبعاد بألوان زاهية، نافورة وبحيرة وبلورات وقدرات خاصة للأبطال.</p><div class="pr">عالم جديد · مهمة البلورات الخمس</div><button class="gold" id="bVillage">استكشف القرية</button></div>`;
+  $('worlds').innerHTML = village + cards;
+  $('bVillage').onclick = () => { if (started) { save(); WORLD.autosave && WORLD.autosave(); } location.href = './js/village.html'; };
   $('worlds').querySelectorAll('[data-go]').forEach(b => b.onclick = () => { ensureAudio(); pickHero(() => { const id = b.dataset.go; if (id === 'island' && WID === 'island') enterWorld(); else go(id); }); });
   $('heroName').textContent = GL.cur ? KIDS[GL.cur].name : 'اختر';
   $('bUnlock').classList.toggle('hide', !!GL.unlockAll || HUB_ORDER.every(worldUnlocked));
