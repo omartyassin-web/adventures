@@ -27,7 +27,13 @@ function renderHub() {
     return `<div class="wc ${un ? '' : 'lock'}"><div class="band" style="background:${BAND[id]}"></div><h3>${w.title}</h3><p>${w.desc}</p><div class="pr">${pr}</div>${btn}</div>`;
   }).join('');
   const village = `<div class="wc"><div class="band" style="background:linear-gradient(90deg,#42c653,#f7bd49,#ab63e8)"></div><h3>قرية الأبطال</h3><p>عالم مغامرات ثلاثي الأبعاد بألوان زاهية، نافورة وبحيرة وبلورات وقدرات خاصة للأبطال.</p><div class="pr">عالم جديد · مهمة البلورات الخمس</div><button class="gold" id="bVillage">استكشف القرية</button></div>`;
-  $('worlds').innerHTML = village + cards;
+  const magicIsland = `<div class="wc"><div class="band" style="background:linear-gradient(90deg,#16b894,#e9b64f,#8f63d5)"></div><h3>الجزيرة السحرية</h3><p>مغامرة جديدة برسوميات محسّنة وثلاثة أبطال، من وادي البلورات إلى القلعة السحرية.</p><div class="pr">جديد · ٧ مراحل</div><button class="gold" id="bMagicIsland">ابدأ المراحل السبع</button></div>`;
+  $('worlds').innerHTML = magicIsland + village + cards;
+  $('bMagicIsland').onclick = () => {
+    if (location.protocol === 'file:') { alert('اتصل بالإنترنت وافتح اللعبة من جديد لتشغيل الجزيرة السحرية.'); return; }
+    if (started) { save(); WORLD.autosave && WORLD.autosave(); }
+    location.href = './js/magic-island/index.html';
+  };
   $('bVillage').onclick = () => { if (started) { save(); WORLD.autosave && WORLD.autosave(); } location.href = './js/village.html'; };
   $('worlds').querySelectorAll('[data-go]').forEach(b => b.onclick = () => { ensureAudio(); pickHero(() => { const id = b.dataset.go; if (id === 'island' && WID === 'island') enterWorld(); else go(id); }); });
   $('heroName').textContent = GL.cur ? KIDS[GL.cur].name : 'اختر';
